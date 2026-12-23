@@ -10,6 +10,7 @@ interface SiteData {
 	name: string;
 	githubUsername: string;
 	xUsername: string;
+	bookingUrl: string;
 	intro: string;
 	currentProject: CurrentProject;
 	tools: { name: string; description: string }[];
@@ -20,7 +21,8 @@ export const SITE_DATA: SiteData = {
 	name: 'Muis.',
 	githubUsername: 'Charmingdc',
 	xUsername: 'Charmingdc01',
-	intro: 'Frontend Engineer, obsessed with building fast and optimized user interfaces.',
+	bookingUrl: 'https://cal.com/adebayo-muis',
+	intro: 'Product Engineer, obsessed with building fast and optimized user interfaces.',
 	currentProject: {
 		name: 'Myhappr',
 		link: 'https://myhappr.com'

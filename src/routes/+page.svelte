@@ -1,226 +1,419 @@
 <script lang="ts">
 	import { HugeiconsIcon } from '@hugeicons/svelte';
 	import {
-		LinkSquare01Icon,
-		CodeIcon,
 		GithubIcon,
 		NewTwitterIcon,
-		File01Icon
+		Linkedin01Icon,
+		Mail01Icon,
+		File01Icon,
+		ArrowUpRight01Icon,
+		ChevronUpIcon,
+		ChevronDownIcon,
+		MoonIcon
 	} from '@hugeicons/core-free-icons';
 
-	import { SITE_DATA } from '$lib/data/site-data';
 	import { onMount } from 'svelte';
 
-	let nowPlaying = $state({
-		isPlaying: false,
-		title: 'Not playing',
-		artist: 'Spotify',
-		albumImageUrl: '',
-		songUrl: ''
+	import { SITE_DATA } from '$lib/data/site-data';
+	import { theme } from '$lib/theme.svelte';
+	import type { Project, ProjectCategory } from '$lib/data/projects-list';
+
+	const bySlug = (slug: string) => SITE_DATA.projects.find((project) => project.slug === slug);
+	const currentProject = SITE_DATA.projects.find(
+		(project) => project.name === SITE_DATA.currentProject.name
+	);
+	const currentDescription = currentProject
+		? currentProject.description.charAt(0).toLowerCase() + currentProject.description.slice(1)
+		: '';
+
+	const postmorph = bySlug('postmorph');
+	const glint = bySlug('glint');
+	const mio = bySlug('mio');
+	const scrolljs = bySlug('scrolljs');
+
+	const domainOf = (url: string) => new URL(url).origin.replace('https://', '').replace('www.', '');
+
+	const previewImageOf = (project: Project) =>
+		project.imageurl ||
+		`https://api.microlink.io/?url=${encodeURIComponent(project.liveUrl)}&screenshot=true&screenshot.type=jpeg&screenshot.quality=70&screenshot.width=600&meta=false&embed=screenshot.url`;
+
+	const pillClass =
+		'inline-flex items-center gap-1.5 rounded-full border border-foreground/[0.07] bg-foreground/[0.04] px-3.5 py-1.5 text-[0.82rem] font-medium text-foreground/80 transition-colors hover:border-foreground/20 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40';
+
+	const FILTERS = ['All', 'Web', 'Desktop', 'Open source'] as const;
+	type ProjectFilter = (typeof FILTERS)[number];
+
+	let activeFilter = $state<ProjectFilter>('All');
+	let cardsExpanded = $state(false);
+
+	const toggleTheme = () => {
+		const next = theme.value === 'dark' ? 'light' : 'dark';
+		const applyTheme = () => {
+			theme.value = next;
+		};
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const doc = document as Document & {
+			startViewTransition?: (callback: () => void) => unknown;
+		};
+
+		if (!reduceMotion && doc.startViewTransition) {
+			doc.startViewTransition(applyTheme);
+			return;
+		}
+
+		if (!reduceMotion) {
+			const root = document.documentElement;
+			root.classList.add('theme-changing');
+			void root.offsetWidth;
+			applyTheme();
+			window.setTimeout(() => root.classList.remove('theme-changing'), 450);
+			return;
+		}
+
+		applyTheme();
+	};
+
+	const countFor = (filter: ProjectFilter) =>
+		filter === 'All'
+			? SITE_DATA.projects.length
+			: SITE_DATA.projects.filter((project) => project.categories.includes(filter)).length;
+
+	const filteredProjects = $derived(
+		activeFilter === 'All'
+			? SITE_DATA.projects
+			: SITE_DATA.projects.filter((project) =>
+					project.categories.includes(activeFilter as ProjectCategory)
+				)
+	);
+
+	let filterBarEl = $state<HTMLDivElement | null>(null);
+	let indicator = $state({ top: 4, left: 4, width: 0, height: 0, opacity: 0 });
+
+	const measureIndicator = (filter: ProjectFilter = activeFilter) => {
+		if (!filterBarEl) return;
+		const button = filterBarEl.querySelector<HTMLButtonElement>(`[data-filter="${filter}"]`);
+		if (!button) return;
+		indicator = {
+			top: button.offsetTop,
+			left: button.offsetLeft,
+			width: button.offsetWidth,
+			height: button.offsetHeight,
+			opacity: 1
+		};
+	};
+
+	$effect(() => {
+		measureIndicator(activeFilter);
 	});
 
-	// Stays false until the first successful fetch, so the label reads "Music" on load.
-	let loaded = $state(false);
-
-	onMount(async () => {
-		try {
-			const res = await fetch('/api/now-playing');
-			if (res.ok) {
-				nowPlaying = await res.json();
-				loaded = true;
-			}
-		} catch (e) {
-			console.error(e);
-		}
+	onMount(() => {
+		measureIndicator();
+		const onResize = () => measureIndicator();
+		window.addEventListener('resize', onResize);
+		document.fonts?.ready.then(() => measureIndicator());
+		return () => window.removeEventListener('resize', onResize);
 	});
 </script>
 
-<main id="about-page" class="w-full flex flex-col gap-8 md:gap-14 pb-10">
-	<!-- Hero Section -->
-	<header
-		class="flex flex-col-reverse md:flex-row items-center justify-between w-full gap-6 md:gap-0 mt-6 md:mt-0"
-	>
-		<div class="flex flex-col gap-4 w-full md:max-w-xl mb-6">
-			<h1 class="text-3xl md:text-4xl font-extrabold tracking-tight leading-tight">
-				Hey, I'm {SITE_DATA.name.replace('.', '')} — an engineer
-			</h1>
-			<p class="text-xl md:text-2xl text-muted font-medium max-w-md">{SITE_DATA.intro}</p>
-			<div class="flex flex-wrap items-center gap-3 mt-2 mb-2">
-				<a
-					href="/resume.pdf"
-					download="Adebayo_Muis_Resume.pdf"
-					class="flex items-center gap-2 px-4 py-2 rounded-full border-2 border-border/30
-					hover:bg-border/10 text-sm font-bold transition-colors"
-				>
-					<HugeiconsIcon icon={File01Icon} size={16} /> Resume
-				</a>
-				<a
-					href="https://github.com/{SITE_DATA.githubUsername}"
-					target="_blank"
-					rel="noopener noreferrer"
-					class="flex items-center gap-2 px-4 py-2 rounded-full border-2 border-border/30 hover:bg-border/10 text-sm font-bold transition-colors"
-				>
-					<HugeiconsIcon icon={GithubIcon} size={16} /> GitHub
-				</a>
-				<a
-					href="https://x.com/{SITE_DATA.xUsername}"
-					target="_blank"
-					rel="noopener noreferrer"
-					class="flex items-center gap-2 px-4 py-2 rounded-full border-2 border-border/30 hover:bg-border/10 text-sm font-bold transition-colors"
-				>
-					<HugeiconsIcon icon={NewTwitterIcon} size={16} /> Twitter
-				</a>
+{#snippet heroProjectLink(project: Project, below = false)}
+	<span class="group relative inline-block hover:z-50 focus-within:z-50">
+		<a
+			href={project.liveUrl}
+			target="_blank"
+			rel="noopener noreferrer"
+			class="rounded-sm font-semibold whitespace-nowrap text-foreground underline-offset-4 decoration-foreground/30 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
+		>
+			{#if project.slug === 'myhappr'}
+				<img
+					src="/images/myhappr-logo.png"
+					alt=""
+					class="mx-0.5 inline-block h-4 w-4 rounded align-[-0.125rem]"
+				/>
+			{/if}
+			{project.name}
+		</a>
+		<span
+			aria-hidden="true"
+			class={`pointer-events-none invisible absolute left-1/2 z-50 block w-56 -translate-x-1/2 translate-y-1 overflow-hidden rounded-xl border border-foreground/[0.07] bg-background text-left opacity-0 shadow-2xl shadow-black/60 motion-safe:transition-[opacity,transform,visibility] motion-safe:duration-200 motion-safe:ease-out group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 [@media(hover:none)]:hidden ${below ? 'top-full mt-3' : 'bottom-full mb-3'}`}
+		>
+			<img
+				src={previewImageOf(project)}
+				alt=""
+				loading="lazy"
+				class="aspect-[16/10] w-full bg-foreground/5 object-cover object-top"
+				onerror={(event) => ((event.currentTarget as HTMLImageElement).style.display = 'none')}
+			/>
+			<span class="flex items-start justify-between gap-3 p-3">
+				<span class="min-w-0">
+					<span class="block truncate text-xs font-semibold text-foreground">
+						{domainOf(project.liveUrl)}
+					</span>
+					<span class="mt-0.5 line-clamp-2 block text-xs leading-snug text-muted">
+						{project.description}
+					</span>
+				</span>
+				<HugeiconsIcon icon={ArrowUpRight01Icon} size={14} class="mt-0.5 shrink-0 text-muted" />
+			</span>
+		</span>
+	</span>
+{/snippet}
+
+<main id="about-page" class="w-full pb-16">
+	<!-- Header -->
+	<header class="flex items-center justify-between">
+		<div class="flex items-center gap-3.5">
+			<img
+				src="/images/avatar.png"
+				alt=""
+				class="h-11 w-11 shrink-0 rounded-full bg-foreground/10 object-cover"
+			/>
+			<div class="flex flex-col">
+				<p class="text-[0.95rem] leading-tight font-semibold text-foreground">Adebayo Muis</p>
+				<p class="text-sm text-muted">Product Engineer</p>
 			</div>
 		</div>
-		<!-- Circular PFP - hidden on mobile, visible on md+ -->
-		<div
-			class="hidden md:flex w-[6rem] h-[6rem] md:w-[8.5rem] md:h-[8.5rem] rounded-full overflow-hidden bg-border/20 items-center justify-center shrink-0 border border-border/30 -mt-10"
+		<button
+			type="button"
+			aria-label={theme.value === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+			aria-pressed={theme.value === 'light'}
+			onclick={toggleTheme}
+			class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-foreground/[0.07] bg-foreground/[0.03] text-muted transition-all hover:text-foreground active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
 		>
-			<!-- Image placeholder API -->
-			<img
-				src="https://glint-dev.vercel.app/api/avatar?seed=charmingdc&size=500"
-				alt="Profile"
-				class="w-full h-full object-cover"
-			/>
-		</div>
+			<HugeiconsIcon icon={MoonIcon} size={15} />
+		</button>
 	</header>
 
-	<!-- Content Grid (2 columns on md to lg) -->
-	<div class="w-full flex flex-col md:grid md:grid-cols-[1fr_1fr] gap-6">
-		<!-- Left Column: Building, Tech stack -->
-		<div class="flex flex-col gap-6 max-md:contents">
-			<!-- Building -->
-			<div
-				class="order-1 md:order-none border-2 border-border/30 rounded-2xl px-2.5 py-3 md:p-5 relative flex flex-col justify-center"
-			>
-				<div
-					class="absolute -top-[13px] left-5 py-[0.15rem] px-3 text-sm font-bold bg-background rounded-full border-2 border-border/30 text-foreground"
-				>
-					Building
-				</div>
-				<div class="flex items-center gap-4 mt-2">
-					<img
-						src="/images/myhappr-logo.png"
-						alt="{SITE_DATA.currentProject.name} logo"
-						class="w-12 h-12 border border-border/10 rounded-md object-cover"
-					/>
-					<div class="flex flex-col">
-						<span class="font-bold text-[0.95rem]">{SITE_DATA.currentProject.name}</span>
-						<a
-							href={SITE_DATA.currentProject.link}
-							target="_blank"
-							class="text-xs text-muted hover:text-foreground transition-colors underline decoration-border/50"
-							>View Project</a
-						>
-					</div>
-				</div>
-			</div>
+	<!-- Intro -->
+	<section
+		aria-label="Introduction"
+		class="mt-14 flex flex-col gap-5 text-base leading-relaxed md:mt-16"
+	>
+		<p class="text-foreground/80">
+			I'm a product engineer working at the intersection of design and engineering, building
+			products that solve real problems and feel good to use.
+		</p>
+		<p class="text-foreground/80">
+			Right now I'm building
+			{#if currentProject}{@render heroProjectLink(currentProject, true)},{/if}
+			a {currentDescription}
+		</p>
+		<p class="text-foreground/80">
+			Alongside that, I've also built products like
+			{#if postmorph}
+				{@render heroProjectLink(postmorph)}, a content repurposing tool;
+			{/if}
+			{#if glint}
+				{@render heroProjectLink(glint)}, an open-source SVG avatar generator;
+			{/if}
+			{#if mio}
+				{@render heroProjectLink(mio)}, a voice-first desktop AI assistant that lets you interact
+				with AI entirely through natural conversation;
+			{/if}
+			and
+			{#if scrolljs}
+				{@render heroProjectLink(scrolljs)}, a lightweight JavaScript scroll animation library.
+			{/if}
+		</p>
 
-			<!-- Tech Stacks -->
-			<div
-				class="order-3 md:order-none border-2 border-border/30 rounded-2xl px-2.5 py-3 md:p-5 relative h-[400px] md:h-[300px] lg:h-[350px] flex flex-col"
+		<p class="mt-4 text-base text-foreground/80 md:hidden">
+			Find me on
+			<a
+				href="https://github.com/{SITE_DATA.githubUsername}"
+				target="_blank"
+				rel="noopener noreferrer"
+				class="rounded-sm font-medium text-foreground underline decoration-foreground/40 underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
+				>GitHub</a
+			>,
+			<a
+				href="https://linkedin.com/in/adebayo-muis"
+				target="_blank"
+				rel="noopener noreferrer"
+				class="rounded-sm font-medium text-foreground underline decoration-foreground/40 underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
+				>LinkedIn</a
+			>,
+			<a
+				href="https://x.com/{SITE_DATA.xUsername}"
+				target="_blank"
+				rel="noopener noreferrer"
+				class="rounded-sm font-medium text-foreground underline decoration-foreground/40 underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
+				>X</a
 			>
-				<div
-					class="absolute -top-[13px] left-5 py-[0.15rem] px-3 text-sm font-bold bg-background rounded-full border-2 border-border/30 text-foreground"
-				>
-					Tech stacks
-				</div>
-				<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-				<div
-					class="flex-1 overflow-y-auto mt-2 scrollbar-hide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border/50 rounded-md"
-					tabindex="0"
-					role="region"
-					aria-label="Tech stacks list"
-				>
-					<div class="flex flex-col ml-3 mt-1 border-l border-border/30 pb-2">
-						{#each SITE_DATA.tools as tool (tool.name)}
-							<div class="relative pl-8 py-3">
-								<div
-									class="absolute -left-[13px] top-[14px] w-8 h-8 rounded-md bg-background border border-border/30 flex items-center justify-center text-muted"
-								>
-									<HugeiconsIcon icon={CodeIcon} size={12} />
-								</div>
-								<div class="flex flex-col -mt-0.5">
-									<span class="text-sm font-medium text-foreground/80">{tool.name}</span>
-									<span class="text-xs text-muted">{tool.description}</span>
-								</div>
-							</div>
-						{/each}
-					</div>
-				</div>
-			</div>
+			or send an
+			<a
+				href="mailto:hello@itsmuis.me"
+				class="rounded-sm font-medium text-foreground underline decoration-foreground/40 underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
+				>email</a
+			>.
+		</p>
+
+		<div class="mt-4 flex flex-wrap items-center gap-2.5 max-md:hidden">
+			<a
+				href="https://github.com/{SITE_DATA.githubUsername}"
+				target="_blank"
+				rel="noopener noreferrer"
+				class={pillClass}
+			>
+				<HugeiconsIcon icon={GithubIcon} size={15} /> GitHub
+			</a>
+			<a
+				href="https://linkedin.com/in/adebayo-muis"
+				target="_blank"
+				rel="noopener noreferrer"
+				class={pillClass}
+			>
+				<HugeiconsIcon icon={Linkedin01Icon} size={15} /> LinkedIn
+			</a>
+			<a
+				href="https://x.com/{SITE_DATA.xUsername}"
+				target="_blank"
+				rel="noopener noreferrer"
+				class={pillClass}
+			>
+				<HugeiconsIcon icon={NewTwitterIcon} size={15} /> X
+			</a>
+			<a href="mailto:hello@itsmuis.me" class={pillClass}>
+				<HugeiconsIcon icon={Mail01Icon} size={15} /> Email
+			</a>
+			<a href="/resume.pdf" download="Adebayo_Muis_Resume.pdf" class={pillClass}>
+				<HugeiconsIcon icon={File01Icon} size={15} /> Résumé
+			</a>
 		</div>
+	</section>
 
-		<!-- Right Column: Music, Projects -->
-		<div class="flex flex-col gap-6 max-md:contents">
-			<!-- Music -->
-			<div
-				class="order-2 md:order-none border-2 border-border/30 rounded-2xl px-2.5 py-3 md:p-5 relative flex flex-col justify-center"
-			>
+	<!-- Projects -->
+	<section id="projects" aria-labelledby="projects-heading" class="mt-16 scroll-mt-24 md:mt-20">
+		<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+			<h2 id="projects-heading" class="text-base font-semibold text-foreground">Projects</h2>
+			<div class="flex items-center gap-2">
 				<div
-					class="absolute -top-[13px] left-5 py-[0.15rem] px-3 text-sm font-bold bg-background rounded-full border-2 border-border/30 text-foreground"
+					bind:this={filterBarEl}
+					role="group"
+					aria-label="Filter projects"
+					class="relative flex flex-wrap items-center gap-1 rounded-[1.75rem] border border-foreground/[0.07] bg-foreground/[0.03] p-1 sm:rounded-full"
 				>
-					{loaded && !nowPlaying.isPlaying ? 'Last played' : 'Playing'}
-				</div>
-				<div class="flex items-center gap-4 mt-2">
-					{#if nowPlaying.albumImageUrl}
-						<img
-							src={nowPlaying.albumImageUrl}
-							alt="Album cover"
-							class="w-12 h-12 rounded-md object-cover"
-						/>
-					{:else}
-						<div
-							class="w-12 h-12 rounded-md bg-border/20 flex items-center justify-center animate-pulse"
-						></div>
-					{/if}
-
-					<div class="flex flex-col">
-						<span class="font-bold text-[0.95rem] line-clamp-1">{nowPlaying.title}</span>
-						<span class="text-xs text-muted line-clamp-1">{nowPlaying.artist}</span>
-					</div>
-				</div>
-			</div>
-
-			<!-- Projects -->
-			<div
-				class="order-4 md:order-none border-2 border-border/30 rounded-2xl px-2.5 py-3 md:p-5 relative h-[400px] md:h-[300px] lg:h-[350px] flex flex-col"
-			>
-				<div
-					class="absolute -top-[13px] left-5 py-[0.15rem] px-3 text-sm font-bold bg-background rounded-full border-2 border-border/30 text-foreground"
-				>
-					Projects
-				</div>
-				<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-				<div
-					class="flex-1 overflow-y-auto mt-2 scrollbar-hide flex flex-col gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border/50 rounded-md"
-					tabindex="0"
-					role="region"
-					aria-label="Projects list"
-				>
-					{#each SITE_DATA.projects as project (project.name)}
-						<a
-							href={project.liveUrl}
-							target="_blank"
-							rel="noopener noreferrer"
-							class="flex items-center gap-4 px-2 py-3 hover:bg-border/10 rounded-lg transition-colors group"
+					<span
+						aria-hidden="true"
+						class="pointer-events-none absolute rounded-full bg-foreground/10 motion-safe:transition-[left,top,width,height] motion-safe:duration-300 motion-safe:ease-out"
+						style={`top:${indicator.top}px; left:${indicator.left}px; width:${indicator.width}px; height:${indicator.height}px; opacity:${indicator.opacity}`}
+					></span>
+					{#each FILTERS as filter (filter)}
+						<button
+							type="button"
+							data-filter={filter}
+							aria-label={filter}
+							aria-pressed={activeFilter === filter}
+							onclick={() => (activeFilter = filter)}
+							class={`relative rounded-full px-3 py-1 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 ${
+								activeFilter === filter
+									? 'font-medium text-foreground'
+									: 'text-muted hover:text-foreground'
+							}`}
 						>
-							<div
-								class="w-10 h-10 rounded-md bg-border/20 flex items-center justify-center text-muted shrink-0"
+							{#if filter === 'Open source'}
+								<span class="sm:hidden">OSS</span>
+								<span class="hidden sm:inline">Open source</span>
+							{:else}
+								{filter}
+							{/if}<span class="ml-1.5 text-[0.7rem] tabular-nums text-muted"
+								>{countFor(filter)}</span
 							>
-								<HugeiconsIcon icon={LinkSquare01Icon} size={20} />
-							</div>
-							<div class="flex flex-col">
-								<span
-									class="font-bold text-[0.95rem] group-hover:text-foreground/90 transition-colors line-clamp-1"
-									>{project.name}</span
-								>
-								<span class="text-xs text-muted line-clamp-1">{project.description}</span>
-							</div>
-						</a>
+						</button>
 					{/each}
 				</div>
+				<button
+					type="button"
+					aria-expanded={cardsExpanded}
+					aria-label={cardsExpanded ? 'Collapse project cards' : 'Expand project cards'}
+					onclick={() => (cardsExpanded = !cardsExpanded)}
+					class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-foreground/[0.07] bg-foreground/[0.03] text-muted transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
+				>
+					<span class="flex flex-col items-center leading-none">
+						<span
+							class={`inline-flex motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out ${
+								cardsExpanded ? 'rotate-180' : 'rotate-0'
+							}`}
+						>
+							<HugeiconsIcon icon={ChevronUpIcon} size={13} />
+						</span>
+						<span
+							class={`-mt-1 inline-flex motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out ${
+								cardsExpanded ? 'rotate-180' : 'rotate-0'
+							}`}
+						>
+							<HugeiconsIcon icon={ChevronDownIcon} size={13} />
+						</span>
+					</span>
+				</button>
 			</div>
 		</div>
-	</div>
+
+		{#if filteredProjects.length === 0}
+			<p class="mt-6 text-sm text-muted">No {activeFilter.toLowerCase()} projects yet.</p>
+		{:else}
+			<div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+				{#each filteredProjects as project (project.slug)}
+					<a
+						href={project.liveUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="group flex flex-col rounded-2xl border border-foreground/[0.07] bg-foreground/[0.03] p-5 transition-colors hover:border-foreground/20 hover:bg-foreground/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
+					>
+						<div
+							aria-hidden={!cardsExpanded}
+							class={`grid motion-safe:transition-[grid-template-rows] motion-safe:duration-300 motion-safe:ease-out ${
+								cardsExpanded ? '[grid-template-rows:1fr]' : '[grid-template-rows:0fr]'
+							}`}
+						>
+							<div class="min-h-0 overflow-hidden">
+								<div
+									class="mb-4 overflow-hidden rounded-lg border border-foreground/[0.07]"
+								>
+									<div
+										aria-hidden="true"
+										class="flex items-center gap-1.5 border-b border-foreground/[0.07] bg-foreground/[0.04] px-3 py-2"
+									>
+										<span class="h-1.5 w-1.5 rounded-full bg-foreground/25"></span>
+										<span class="h-1.5 w-1.5 rounded-full bg-foreground/25"></span>
+										<span class="h-1.5 w-1.5 rounded-full bg-foreground/25"></span>
+									</div>
+									{#if project.imageurl}
+										<img
+											src={project.imageurl}
+											alt=""
+											class="aspect-[16/10] w-full object-cover"
+										/>
+									{:else}
+										<img
+											src={previewImageOf(project)}
+											alt=""
+											loading="lazy"
+											class="aspect-[16/10] w-full bg-foreground/[0.04] object-cover object-top"
+											onerror={(event) =>
+												((event.currentTarget as HTMLImageElement).style.display =
+													'none')}
+										/>
+									{/if}
+								</div>
+							</div>
+						</div>
+						<div class="flex items-start justify-between gap-3">
+							<h3 class="min-w-0 truncate text-[0.95rem] font-semibold text-foreground">
+								{project.name}
+							</h3>
+							<p class="shrink-0 text-[0.7rem] leading-5 whitespace-nowrap text-muted">
+								{project.categories.join(' · ')}
+							</p>
+						</div>
+						<p
+							class={`mt-1.5 text-sm leading-relaxed text-foreground/65 ${
+								cardsExpanded ? '' : 'line-clamp-1'
+							}`}
+						>
+							{project.description}
+						</p>
+					</a>
+				{/each}
+			</div>
+		{/if}
+	</section>
 </main>
