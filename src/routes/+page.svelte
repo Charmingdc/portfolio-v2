@@ -23,10 +23,6 @@
 	const currentProject = SITE_DATA.projects.find(
 		(project) => project.name === SITE_DATA.currentProject.name
 	);
-	const currentDescription = currentProject
-		? currentProject.description.charAt(0).toLowerCase() + currentProject.description.slice(1)
-		: '';
-
 	const postmorph = bySlug('postmorph');
 	const glint = bySlug('glint');
 	const mio = bySlug('mio');
@@ -132,9 +128,57 @@
 				>
 					<img
 						src="/images/myhappr-logo.png"
-						alt=""
+						alt="Myhappr logo"
 						width="64"
 						height="64"
+						decoding="async"
+						class="h-3.5 w-3.5 rounded-[2px]"
+					/>
+				</span>
+			{/if}
+			{#if project.slug === 'glint'}
+				<img
+					src="/images/glint-logo.png"
+					alt="Glint logo"
+					width="80"
+					height="80"
+					decoding="async"
+					class="mx-0.5 inline-block h-5 w-5 rounded-[4px] align-[-0.48rem]"
+				/>
+			{/if}
+			{#if project.slug === 'postmorph'}
+				<img
+					src="/images/postmorph-logo.png"
+					alt="Postmorph logo"
+					width="80"
+					height="80"
+					decoding="async"
+					class="mx-0.5 inline-block h-5 w-5 rounded-[4px] align-[-0.48rem]"
+				/>
+			{/if}
+			{#if project.slug === 'mio'}
+				<span
+					class="mx-0.5 inline-flex h-5 w-5 items-center justify-center rounded-[4px] bg-foreground/[0.04] align-[-0.48rem]"
+				>
+					<img
+						src="/images/mio-logo.png"
+						alt="Mio logo"
+						width="96"
+						height="96"
+						decoding="async"
+						class="h-3.5 w-3.5 rounded-[2px]"
+					/>
+				</span>
+			{/if}
+			{#if project.slug === 'scrolljs'}
+				<span
+					class="mx-0.5 inline-flex h-5 w-5 items-center justify-center rounded-[4px] bg-foreground/[0.04] align-[-0.48rem]"
+				>
+					<img
+						src="/images/scrolljs-logo.png"
+						alt="ScrollJs logo"
+						width="96"
+						height="96"
 						decoding="async"
 						class="h-3.5 w-3.5 rounded-[2px]"
 					/>
@@ -210,24 +254,27 @@
 			Right now I'm building
 			{#if currentProject}<span class="whitespace-nowrap"
 					>{@render heroProjectLink(currentProject, true)},</span
-				>{/if}
-			a {currentDescription}
+				>
+				{currentProject.introDescription}{/if}
 		</p>
 		<p class="text-balance text-foreground/65">
 			Alongside that, I've also built projects like
 			{#if postmorph}
-				<span class="whitespace-nowrap">{@render heroProjectLink(postmorph)},</span> a content repurposing tool,
+				<span class="whitespace-nowrap">{@render heroProjectLink(postmorph)},</span>
+				{postmorph.introDescription},
 			{/if}
 			{#if glint}
-				<span class="whitespace-nowrap">{@render heroProjectLink(glint)},</span> an open-source SVG avatar generator,
+				<span class="whitespace-nowrap">{@render heroProjectLink(glint)},</span>
+				{glint.introDescription},
 			{/if}
 			{#if mio}
-				<span class="whitespace-nowrap">{@render heroProjectLink(mio)},</span> a voice-first desktop AI assistant,
+				<span class="whitespace-nowrap">{@render heroProjectLink(mio)},</span>
+				{mio.introDescription},
 			{/if}
 			and
 			{#if scrolljs}
-				<span class="whitespace-nowrap">{@render heroProjectLink(scrolljs)},</span> a JavaScript
-				scroll animation library.
+				<span class="whitespace-nowrap">{@render heroProjectLink(scrolljs)},</span>
+				{scrolljs.introDescription}.
 			{/if}
 		</p>
 
@@ -269,7 +316,9 @@
 				rel="noopener noreferrer"
 				class={pillClass}
 			>
-				<HugeiconsIcon icon={GithubIcon} size={15} /> GitHub<span class="sr-only"> (opens in new tab)</span>
+				<HugeiconsIcon icon={GithubIcon} size={15} /> GitHub<span class="sr-only">
+					(opens in new tab)</span
+				>
 			</a>
 			<a
 				href="https://linkedin.com/in/adebayo-muis"
@@ -277,7 +326,9 @@
 				rel="noopener noreferrer"
 				class={pillClass}
 			>
-				<HugeiconsIcon icon={Linkedin01Icon} size={15} /> LinkedIn<span class="sr-only"> (opens in new tab)</span>
+				<HugeiconsIcon icon={Linkedin01Icon} size={15} /> LinkedIn<span class="sr-only">
+					(opens in new tab)</span
+				>
 			</a>
 			<a
 				href="https://x.com/{SITE_DATA.xUsername}"
@@ -285,7 +336,9 @@
 				rel="noopener noreferrer"
 				class={pillClass}
 			>
-				<HugeiconsIcon icon={NewTwitterIcon} size={15} /> X<span class="sr-only"> (opens in new tab)</span>
+				<HugeiconsIcon icon={NewTwitterIcon} size={15} /> X<span class="sr-only">
+					(opens in new tab)</span
+				>
 			</a>
 			<a href="mailto:hello@itsmuis.me" class={pillClass}>
 				<HugeiconsIcon icon={Mail01Icon} size={15} /> Email
@@ -367,13 +420,13 @@
 		{#if filteredProjects.length === 0}
 			<p class="mt-6 text-sm text-muted">No {activeFilter.toLowerCase()} projects yet.</p>
 		{:else}
-			<div id="project-cards" class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+			<div id="project-cards" class="mt-8 flex flex-col gap-7">
 				{#each filteredProjects as project (project.slug)}
 					<a
 						href={project.liveUrl}
 						target="_blank"
 						rel="noopener noreferrer"
-						class="group flex flex-col rounded-2xl bg-foreground/[0.04] p-5 transition-colors hover:bg-foreground/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
+						class="group flex flex-col rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
 					>
 						<div
 							aria-hidden={!cardsExpanded}
@@ -382,9 +435,7 @@
 							}`}
 						>
 							<div class="min-h-0 overflow-hidden">
-								<div
-									class="mb-4 overflow-hidden rounded-lg border border-foreground/[0.07]"
-								>
+								<div class="mb-4 overflow-hidden rounded-lg border border-foreground/[0.07]">
 									<div
 										aria-hidden="true"
 										class="flex items-center gap-1.5 border-b border-foreground/[0.07] bg-foreground/[0.04] px-3 py-2"
@@ -409,28 +460,39 @@
 											class="aspect-[16/10] w-full bg-foreground/[0.04] object-cover object-top"
 											decoding="async"
 											onerror={(event) =>
-												((event.currentTarget as HTMLImageElement).style.display =
-													'none')}
+												((event.currentTarget as HTMLImageElement).style.display = 'none')}
 										/>
 									{/if}
 								</div>
 							</div>
 						</div>
-						<div class="flex items-start justify-between gap-3">
-							<h3 class="min-w-0 truncate text-[0.95rem] font-semibold text-foreground">
-								{project.name}
-							</h3>
-							<p class="shrink-0 text-[0.7rem] leading-5 whitespace-nowrap text-muted">
-								{project.categories.join(' · ')}
-							</p>
+						<div class="flex items-start gap-4">
+							{#if !cardsExpanded}
+								<img
+									src={previewImageOf(project)}
+									alt=""
+									loading="lazy"
+									decoding="async"
+									class="h-12 w-16 shrink-0 rounded-md bg-foreground/[0.04] object-cover object-top"
+									onerror={(event) =>
+										((event.currentTarget as HTMLImageElement).style.display = 'none')}
+								/>
+							{/if}
+							<div class="min-w-0 flex-1">
+								<h3
+									class="min-w-0 truncate text-base font-medium text-foreground group-hover:underline group-hover:decoration-foreground/30 group-hover:underline-offset-4 max-sm:text-[0.95rem] max-sm:leading-tight"
+								>
+									{project.name}
+								</h3>
+								<p
+									class={`mt-1 text-sm leading-relaxed text-muted max-sm:leading-snug ${
+										cardsExpanded ? '' : 'line-clamp-1'
+									}`}
+								>
+									{cardsExpanded ? project.description : project.shortDescription}
+								</p>
+							</div>
 						</div>
-						<p
-							class={`mt-1.5 text-[0.8125rem] leading-relaxed text-foreground/65 ${
-								cardsExpanded ? '' : 'line-clamp-1'
-							}`}
-						>
-							{project.description}
-						</p>
 						<span class="sr-only">(opens in new tab)</span>
 					</a>
 				{/each}

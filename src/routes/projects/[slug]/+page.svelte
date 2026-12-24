@@ -3,11 +3,13 @@
 
 	const { data } = $props();
 
-	const project = data.project;
-
-	if (!project) {
-		throw error(404, 'Project not found');
-	}
+	const project = $derived.by(() => {
+		const found = data.project;
+		if (!found) {
+			throw error(404, 'Project not found');
+		}
+		return found;
+	});
 </script>
 
 <main id={project.name} class="w-full min-h-[70vh] flex flex-col items-center justify-center gap-4">
