@@ -5,9 +5,9 @@ export default {
 	theme: {
 		extend: {
 			fontFamily: {
-				heading: ['Inter', 'sans-serif'],
-				body: ['IBM Plex Sans', 'sans-serif'],
-				ibm: ['IBM Plex Sans', 'sans-serif']
+				heading: ['Satoshi', 'sans-serif'],
+				body: ['Satoshi', 'sans-serif'],
+				satoshi: ['Satoshi', 'sans-serif']
 			},
 			colors: {
 				foreground: 'rgb(var(--foreground) / <alpha-value>)',

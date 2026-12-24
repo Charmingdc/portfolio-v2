@@ -49,7 +49,7 @@
 	}
 
 	body {
-		@apply outline-none w-full font-ibm text-foreground bg-background text-[0.85rem];
+		@apply outline-none w-full font-satoshi text-foreground bg-background text-[0.85rem];
 	}
 
 	::selection {
@@ -57,20 +57,9 @@
 		color: rgb(var(--background));
 	}
 
-	html.theme-changing *,
-	html.theme-changing *::before,
-	html.theme-changing *::after {
-		transition:
-			background-color 0.35s ease,
-			border-color 0.35s ease,
-			color 0.35s ease,
-			fill 0.35s ease,
-			stroke 0.35s ease !important;
-	}
-
 	::view-transition-old(root),
 	::view-transition-new(root) {
-		animation-duration: 0.35s;
+		animation-duration: 0.3s;
 	}
 
 	h1,
@@ -79,7 +68,7 @@
 	h4,
 	h5,
 	h6 {
-		@apply font-ibm font-bold;
+		@apply font-satoshi font-bold;
 	}
 
 	h2 {

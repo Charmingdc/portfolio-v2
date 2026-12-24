@@ -16,6 +16,7 @@
 
 	import { SITE_DATA } from '$lib/data/site-data';
 	import { theme } from '$lib/theme.svelte';
+	import { playClickSound } from '$lib/click-sound';
 	import type { Project, ProjectCategory } from '$lib/data/projects-list';
 
 	const bySlug = (slug: string) => SITE_DATA.projects.find((project) => project.slug === slug);
@@ -47,6 +48,7 @@
 	let cardsExpanded = $state(false);
 
 	const toggleTheme = () => {
+		playClickSound();
 		const next = theme.value === 'dark' ? 'light' : 'dark';
 		const applyTheme = () => {
 			theme.value = next;
@@ -61,16 +63,17 @@
 			return;
 		}
 
-		if (!reduceMotion) {
-			const root = document.documentElement;
-			root.classList.add('theme-changing');
-			void root.offsetWidth;
-			applyTheme();
-			window.setTimeout(() => root.classList.remove('theme-changing'), 450);
-			return;
-		}
-
 		applyTheme();
+	};
+
+	const selectFilter = (filter: ProjectFilter) => {
+		playClickSound();
+		activeFilter = filter;
+	};
+
+	const toggleCardsExpanded = () => {
+		playClickSound();
+		cardsExpanded = !cardsExpanded;
 	};
 
 	const countFor = (filter: ProjectFilter) =>
@@ -199,33 +202,36 @@
 		aria-label="Introduction"
 		class="mt-10 flex flex-col gap-5 text-[0.9375rem] leading-relaxed md:mt-12"
 	>
-		<p class="text-foreground/65">
+		<p class="text-balance text-foreground/65">
 			I'm a product engineer working at the intersection of design and engineering, building
 			products that solve real problems and feel good to use.
 		</p>
-		<p class="text-foreground/65">
+		<p class="text-balance text-foreground/65">
 			Right now I'm building
-			{#if currentProject}{@render heroProjectLink(currentProject, true)},{/if}
+			{#if currentProject}<span class="whitespace-nowrap"
+					>{@render heroProjectLink(currentProject, true)},</span
+				>{/if}
 			a {currentDescription}
 		</p>
-		<p class="text-foreground/65">
+		<p class="text-balance text-foreground/65">
 			Alongside that, I've also built projects like
 			{#if postmorph}
-				{@render heroProjectLink(postmorph)}, a content repurposing tool,
+				<span class="whitespace-nowrap">{@render heroProjectLink(postmorph)},</span> a content repurposing tool,
 			{/if}
 			{#if glint}
-				{@render heroProjectLink(glint)}, an open-source SVG avatar generator,
+				<span class="whitespace-nowrap">{@render heroProjectLink(glint)},</span> an open-source SVG avatar generator,
 			{/if}
 			{#if mio}
-				{@render heroProjectLink(mio)}, a voice-first desktop AI assistant,
+				<span class="whitespace-nowrap">{@render heroProjectLink(mio)},</span> a voice-first desktop AI assistant,
 			{/if}
 			and
 			{#if scrolljs}
-				{@render heroProjectLink(scrolljs)}, a JavaScript scroll animation library.
+				<span class="whitespace-nowrap">{@render heroProjectLink(scrolljs)},</span> a JavaScript
+				scroll animation library.
 			{/if}
 		</p>
 
-		<p class="mt-4 text-foreground/65 md:hidden">
+		<p class="mt-4 text-balance text-foreground/65 md:hidden">
 			Find me on
 			<a
 				href="https://github.com/{SITE_DATA.githubUsername}"
@@ -312,7 +318,7 @@
 							data-filter={filter}
 							aria-label={filter}
 							aria-pressed={activeFilter === filter}
-							onclick={() => (activeFilter = filter)}
+							onclick={() => selectFilter(filter)}
 							class={`relative rounded-full px-3 py-1 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 ${
 								activeFilter === filter
 									? 'font-medium text-foreground'
@@ -335,7 +341,7 @@
 					aria-expanded={cardsExpanded}
 					aria-controls="project-cards"
 					aria-label={cardsExpanded ? 'Collapse project cards' : 'Expand project cards'}
-					onclick={() => (cardsExpanded = !cardsExpanded)}
+					onclick={toggleCardsExpanded}
 					class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-foreground/[0.06] text-muted transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
 				>
 					<span class="flex flex-col items-center leading-none">

@@ -4,6 +4,8 @@
 	import { theme } from '$lib/theme.svelte';
 	import { SITE_DATA } from '$lib/data/site-data';
 	import { romanize } from '@charmingdc/romanify';
+	import CatGame from '$lib/components/CatGame.svelte';
+	import { playClickSound } from '$lib/click-sound';
 
 	import '../app.css';
 
@@ -17,10 +19,10 @@
 	});
 
 	const watTime = () =>
-		new Intl.DateTimeFormat('en-GB', {
+		new Intl.DateTimeFormat('en-US', {
 			hour: '2-digit',
 			minute: '2-digit',
-			hour12: false,
+			hour12: true,
 			timeZone: 'Africa/Lagos'
 		}).format(new Date());
 
@@ -77,7 +79,7 @@
 		<div
 			id="main-content"
 			tabindex="-1"
-			class="w-full max-w-[44rem] px-5 pt-14 focus:outline-none sm:px-6 md:pt-24"
+			class="w-full max-w-[44rem] px-5 pt-10 focus:outline-none sm:px-6 md:pt-16"
 		>
 			{@render children()}
 		</div>
@@ -100,6 +102,7 @@
 						href={SITE_DATA.bookingUrl}
 						target="_blank"
 						rel="noopener noreferrer"
+						onclick={() => playClickSound()}
 						class="rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
 					>
 						Book a call<span class="sr-only"> (opens in new tab)</span>
@@ -116,4 +119,12 @@
 			</div>
 		</div>
 	</footer>
+
+	{#if page.url.pathname === '/'}
+		<section aria-label="Cat runner game" class="flex w-full justify-center">
+			<div class="w-full max-w-[44rem] px-5 pt-2 sm:px-6">
+				<CatGame />
+			</div>
+		</section>
+	{/if}
 </div>
