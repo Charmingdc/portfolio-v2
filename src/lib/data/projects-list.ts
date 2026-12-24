@@ -45,7 +45,7 @@ export const PROJECTS: Project[] = [
 		slug: 'mio',
 		imageurl: '',
 		description:
-			'A voice-first desktop AI assistant that lets you interact wit AI entirely through natural conversation.',
+			'A voice-first desktop AI assistant that lets you interact with AI entirely through natural conversation.',
 		githubRepo: 'Mio',
 		liveUrl: 'https://mio.itsmuis.me',
 		categories: ['Desktop', 'Open source']

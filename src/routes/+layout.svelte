@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import { theme } from '$lib/theme.svelte';
 	import { SITE_DATA } from '$lib/data/site-data';
+	import { romanize } from '@charmingdc/romanify';
 
 	import '../app.css';
 
@@ -24,6 +25,9 @@
 		}).format(new Date());
 
 	let timeLabel = $state('');
+
+	const currentYear = new Date().getFullYear();
+	const yearRoman = romanize(currentYear);
 
 	onMount(() => {
 		const saved = localStorage.getItem('$theme');
@@ -63,11 +67,21 @@
 </svelte:head>
 
 <div>
-	<main class="flex w-full justify-center">
-		<div class="w-full max-w-[44rem] px-5 pt-14 sm:px-6 md:pt-24">
+	<a
+		href="#main-content"
+		class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded-full focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:text-background focus:ring-2 focus:ring-foreground/40 focus:outline-none"
+	>
+		Skip to content
+	</a>
+	<div class="flex w-full justify-center">
+		<div
+			id="main-content"
+			tabindex="-1"
+			class="w-full max-w-[44rem] px-5 pt-14 focus:outline-none sm:px-6 md:pt-24"
+		>
 			{@render children()}
 		</div>
-	</main>
+	</div>
 
 	<footer class="flex w-full justify-center">
 		<div class="w-full max-w-[44rem] px-5 sm:px-6">
@@ -88,12 +102,17 @@
 						rel="noopener noreferrer"
 						class="rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
 					>
-						Book a call
+						Book a call<span class="sr-only"> (opens in new tab)</span>
 					</a>
 				</div>
-				<p class="mt-8 text-xs tracking-[0.18em] text-muted uppercase">
-					Nigeria{#if timeLabel} · {timeLabel} WAT{/if}
-				</p>
+				<div class="mt-8 flex items-center justify-between gap-6">
+					<p class="text-xs tracking-[0.12em] text-muted uppercase">
+						Gmt+1{#if timeLabel} · {timeLabel}{/if}
+					</p>
+					<p class="text-xs tracking-[0.12em] text-muted uppercase">
+						<span aria-hidden="true">{yearRoman}</span><span class="sr-only">{currentYear}</span>
+					</p>
+				</div>
 			</div>
 		</div>
 	</footer>

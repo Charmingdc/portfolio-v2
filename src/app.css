@@ -21,7 +21,7 @@
 		--foreground: 20 20 20;
 		--background: 254 254 254;
 		--border: 180 180 180;
-		--text-muted: 113 113 122;
+		--text-muted: 105 105 112;
 	}
 
 	html {
@@ -88,6 +88,17 @@
 
 	p {
 		@apply text-foreground/65;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		html {
+			scroll-behavior: auto;
+		}
+
+		::view-transition-old(root),
+		::view-transition-new(root) {
+			animation: none;
+		}
 	}
 }
 

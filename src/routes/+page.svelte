@@ -38,7 +38,7 @@
 		`https://api.microlink.io/?url=${encodeURIComponent(project.liveUrl)}&screenshot=true&screenshot.type=jpeg&screenshot.quality=70&screenshot.width=600&meta=false&embed=screenshot.url`;
 
 	const pillClass =
-		'inline-flex items-center gap-1.5 rounded-full border border-foreground/[0.07] bg-foreground/[0.04] px-3.5 py-1.5 text-[0.82rem] font-medium text-foreground/80 transition-colors hover:border-foreground/20 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40';
+		'inline-flex items-center gap-1.5 rounded-full bg-foreground/[0.05] px-3.5 py-1.5 text-[0.82rem] font-medium text-foreground/80 transition-colors hover:bg-foreground/[0.09] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40';
 
 	const FILTERS = ['All', 'Web', 'Desktop', 'Open source'] as const;
 	type ProjectFilter = (typeof FILTERS)[number];
@@ -121,26 +121,34 @@
 			href={project.liveUrl}
 			target="_blank"
 			rel="noopener noreferrer"
-			class="rounded-sm font-semibold whitespace-nowrap text-foreground underline-offset-4 decoration-foreground/30 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
+			class="rounded-sm whitespace-nowrap text-foreground underline-offset-4 decoration-foreground/30 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
 		>
 			{#if project.slug === 'myhappr'}
-				<img
-					src="/images/myhappr-logo.png"
-					alt=""
-					class="mx-0.5 inline-block h-4 w-4 rounded align-[-0.125rem]"
-				/>
+				<span
+					class="mx-0.5 inline-flex h-5 w-5 items-center justify-center rounded-[4px] bg-foreground/[0.04] align-[-0.3rem]"
+				>
+					<img
+						src="/images/myhappr-logo.png"
+						alt=""
+						width="64"
+						height="64"
+						decoding="async"
+						class="h-3.5 w-3.5 rounded-[2px]"
+					/>
+				</span>
 			{/if}
-			{project.name}
+			{project.name}<span class="sr-only"> (opens in new tab)</span>
 		</a>
 		<span
 			aria-hidden="true"
-			class={`pointer-events-none invisible absolute left-1/2 z-50 block w-56 -translate-x-1/2 translate-y-1 overflow-hidden rounded-xl border border-foreground/[0.07] bg-background text-left opacity-0 shadow-2xl shadow-black/60 motion-safe:transition-[opacity,transform,visibility] motion-safe:duration-200 motion-safe:ease-out group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 [@media(hover:none)]:hidden ${below ? 'top-full mt-3' : 'bottom-full mb-3'}`}
+			class={`pointer-events-none invisible absolute left-1/2 z-50 block w-56 -translate-x-1/2 translate-y-1 overflow-hidden rounded-xl border border-foreground/[0.07] bg-background text-left opacity-0 shadow-[0_2px_10px_rgb(0_0_0/0.08)] motion-safe:transition-[opacity,transform,visibility] motion-safe:duration-200 motion-safe:ease-out group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 [@media(hover:none)]:hidden ${below ? 'top-full mt-3' : 'bottom-full mb-3'}`}
 		>
 			<img
 				src={previewImageOf(project)}
 				alt=""
 				loading="lazy"
 				class="aspect-[16/10] w-full bg-foreground/5 object-cover object-top"
+				decoding="async"
 				onerror={(event) => ((event.currentTarget as HTMLImageElement).style.display = 'none')}
 			/>
 			<span class="flex items-start justify-between gap-3 p-3">
@@ -165,10 +173,13 @@
 			<img
 				src="/images/avatar.png"
 				alt=""
-				class="h-11 w-11 shrink-0 rounded-full bg-foreground/10 object-cover"
+				width="256"
+				height="256"
+				decoding="async"
+				class="h-11 w-11 shrink-0 rounded-full border border-foreground/10 bg-foreground/10 object-cover"
 			/>
 			<div class="flex flex-col">
-				<p class="text-[0.95rem] leading-tight font-semibold text-foreground">Adebayo Muis</p>
+				<h1 class="text-[0.95rem] leading-tight font-semibold text-foreground">Adebayo Muis</h1>
 				<p class="text-sm text-muted">Product Engineer</p>
 			</div>
 		</div>
@@ -177,7 +188,7 @@
 			aria-label={theme.value === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
 			aria-pressed={theme.value === 'light'}
 			onclick={toggleTheme}
-			class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-foreground/[0.07] bg-foreground/[0.03] text-muted transition-all hover:text-foreground active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
+			class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-foreground/[0.06] text-muted transition-all hover:text-foreground active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
 		>
 			<HugeiconsIcon icon={MoonIcon} size={15} />
 		</button>
@@ -186,62 +197,61 @@
 	<!-- Intro -->
 	<section
 		aria-label="Introduction"
-		class="mt-14 flex flex-col gap-5 text-base leading-relaxed md:mt-16"
+		class="mt-10 flex flex-col gap-5 text-[0.9375rem] leading-relaxed md:mt-12"
 	>
-		<p class="text-foreground/80">
+		<p class="text-foreground/65">
 			I'm a product engineer working at the intersection of design and engineering, building
 			products that solve real problems and feel good to use.
 		</p>
-		<p class="text-foreground/80">
+		<p class="text-foreground/65">
 			Right now I'm building
 			{#if currentProject}{@render heroProjectLink(currentProject, true)},{/if}
 			a {currentDescription}
 		</p>
-		<p class="text-foreground/80">
-			Alongside that, I've also built products like
+		<p class="text-foreground/65">
+			Alongside that, I've also built projects like
 			{#if postmorph}
-				{@render heroProjectLink(postmorph)}, a content repurposing tool;
+				{@render heroProjectLink(postmorph)}, a content repurposing tool,
 			{/if}
 			{#if glint}
-				{@render heroProjectLink(glint)}, an open-source SVG avatar generator;
+				{@render heroProjectLink(glint)}, an open-source SVG avatar generator,
 			{/if}
 			{#if mio}
-				{@render heroProjectLink(mio)}, a voice-first desktop AI assistant that lets you interact
-				with AI entirely through natural conversation;
+				{@render heroProjectLink(mio)}, a voice-first desktop AI assistant,
 			{/if}
 			and
 			{#if scrolljs}
-				{@render heroProjectLink(scrolljs)}, a lightweight JavaScript scroll animation library.
+				{@render heroProjectLink(scrolljs)}, a JavaScript scroll animation library.
 			{/if}
 		</p>
 
-		<p class="mt-4 text-base text-foreground/80 md:hidden">
+		<p class="mt-4 text-foreground/65 md:hidden">
 			Find me on
 			<a
 				href="https://github.com/{SITE_DATA.githubUsername}"
 				target="_blank"
 				rel="noopener noreferrer"
-				class="rounded-sm font-medium text-foreground underline decoration-foreground/40 underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
-				>GitHub</a
+				class="rounded-sm text-foreground underline decoration-foreground/40 underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
+				>GitHub<span class="sr-only"> (opens in new tab)</span></a
 			>,
 			<a
 				href="https://linkedin.com/in/adebayo-muis"
 				target="_blank"
 				rel="noopener noreferrer"
-				class="rounded-sm font-medium text-foreground underline decoration-foreground/40 underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
-				>LinkedIn</a
+				class="rounded-sm text-foreground underline decoration-foreground/40 underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
+				>LinkedIn<span class="sr-only"> (opens in new tab)</span></a
 			>,
 			<a
 				href="https://x.com/{SITE_DATA.xUsername}"
 				target="_blank"
 				rel="noopener noreferrer"
-				class="rounded-sm font-medium text-foreground underline decoration-foreground/40 underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
-				>X</a
+				class="rounded-sm text-foreground underline decoration-foreground/40 underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
+				>X<span class="sr-only"> (opens in new tab)</span></a
 			>
 			or send an
 			<a
 				href="mailto:hello@itsmuis.me"
-				class="rounded-sm font-medium text-foreground underline decoration-foreground/40 underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
+				class="rounded-sm text-foreground underline decoration-foreground/40 underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
 				>email</a
 			>.
 		</p>
@@ -253,7 +263,7 @@
 				rel="noopener noreferrer"
 				class={pillClass}
 			>
-				<HugeiconsIcon icon={GithubIcon} size={15} /> GitHub
+				<HugeiconsIcon icon={GithubIcon} size={15} /> GitHub<span class="sr-only"> (opens in new tab)</span>
 			</a>
 			<a
 				href="https://linkedin.com/in/adebayo-muis"
@@ -261,7 +271,7 @@
 				rel="noopener noreferrer"
 				class={pillClass}
 			>
-				<HugeiconsIcon icon={Linkedin01Icon} size={15} /> LinkedIn
+				<HugeiconsIcon icon={Linkedin01Icon} size={15} /> LinkedIn<span class="sr-only"> (opens in new tab)</span>
 			</a>
 			<a
 				href="https://x.com/{SITE_DATA.xUsername}"
@@ -269,7 +279,7 @@
 				rel="noopener noreferrer"
 				class={pillClass}
 			>
-				<HugeiconsIcon icon={NewTwitterIcon} size={15} /> X
+				<HugeiconsIcon icon={NewTwitterIcon} size={15} /> X<span class="sr-only"> (opens in new tab)</span>
 			</a>
 			<a href="mailto:hello@itsmuis.me" class={pillClass}>
 				<HugeiconsIcon icon={Mail01Icon} size={15} /> Email
@@ -289,7 +299,7 @@
 					bind:this={filterBarEl}
 					role="group"
 					aria-label="Filter projects"
-					class="relative flex flex-wrap items-center gap-1 rounded-[1.75rem] border border-foreground/[0.07] bg-foreground/[0.03] p-1 sm:rounded-full"
+					class="relative flex flex-wrap items-center gap-1 rounded-[1.75rem] bg-foreground/[0.06] p-1 sm:rounded-full"
 				>
 					<span
 						aria-hidden="true"
@@ -314,7 +324,7 @@
 								<span class="hidden sm:inline">Open source</span>
 							{:else}
 								{filter}
-							{/if}<span class="ml-1.5 text-[0.7rem] tabular-nums text-muted"
+							{/if}<span class="ml-1.5 hidden text-[0.7rem] tabular-nums text-muted sm:inline"
 								>{countFor(filter)}</span
 							>
 						</button>
@@ -323,9 +333,10 @@
 				<button
 					type="button"
 					aria-expanded={cardsExpanded}
+					aria-controls="project-cards"
 					aria-label={cardsExpanded ? 'Collapse project cards' : 'Expand project cards'}
 					onclick={() => (cardsExpanded = !cardsExpanded)}
-					class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-foreground/[0.07] bg-foreground/[0.03] text-muted transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
+					class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-foreground/[0.06] text-muted transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
 				>
 					<span class="flex flex-col items-center leading-none">
 						<span
@@ -350,13 +361,13 @@
 		{#if filteredProjects.length === 0}
 			<p class="mt-6 text-sm text-muted">No {activeFilter.toLowerCase()} projects yet.</p>
 		{:else}
-			<div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+			<div id="project-cards" class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
 				{#each filteredProjects as project (project.slug)}
 					<a
 						href={project.liveUrl}
 						target="_blank"
 						rel="noopener noreferrer"
-						class="group flex flex-col rounded-2xl border border-foreground/[0.07] bg-foreground/[0.03] p-5 transition-colors hover:border-foreground/20 hover:bg-foreground/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
+						class="group flex flex-col rounded-2xl bg-foreground/[0.04] p-5 transition-colors hover:bg-foreground/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
 					>
 						<div
 							aria-hidden={!cardsExpanded}
@@ -380,6 +391,8 @@
 										<img
 											src={project.imageurl}
 											alt=""
+											loading="lazy"
+											decoding="async"
 											class="aspect-[16/10] w-full object-cover"
 										/>
 									{:else}
@@ -388,6 +401,7 @@
 											alt=""
 											loading="lazy"
 											class="aspect-[16/10] w-full bg-foreground/[0.04] object-cover object-top"
+											decoding="async"
 											onerror={(event) =>
 												((event.currentTarget as HTMLImageElement).style.display =
 													'none')}
@@ -405,12 +419,13 @@
 							</p>
 						</div>
 						<p
-							class={`mt-1.5 text-sm leading-relaxed text-foreground/65 ${
+							class={`mt-1.5 text-[0.8125rem] leading-relaxed text-foreground/65 ${
 								cardsExpanded ? '' : 'line-clamp-1'
 							}`}
 						>
 							{project.description}
 						</p>
+						<span class="sr-only">(opens in new tab)</span>
 					</a>
 				{/each}
 			</div>
